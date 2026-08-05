@@ -1,0 +1,7 @@
+retention_days: 365
+storage_backend: platform_managed
+events:
+  - api_request
+  - api_response
+  - auth_failure
+  - classification_result

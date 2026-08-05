@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-05-15T07:01:28Z",
+  "qapsule_yaml_digest": "sha256:9eb75be7a480f4a1e191fdfea380eb983a368bdcd6ea8412be909197876c840f",
+  "routes": [
+    {
+      "operation_id": "route_0",
+      "method": "POST",
+      "path": "/api/v1/spo2/evaluate",
+      "path_regex": "^/api/v1/spo2/evaluate$",
+      "auth": "required",
+      "data_class": "phi",
+      "kind": "container.docker",
+      "upstream": "http://spo2:8000"
+    },
+    {
+      "operation_id": "route_1",
+      "method": "GET",
+      "path": "/api/v1/spo2/thresholds",
+      "path_regex": "^/api/v1/spo2/thresholds$",
+      "auth": "required",
+      "data_class": "phi",
+      "kind": "container.docker",
+      "upstream": "http://spo2:8000"
+    },
+    {
+      "operation_id": "route_2",
+      "method": "GET",
+      "path": "/api/v1/health",
+      "path_regex": "^/api/v1/health$",
+      "auth": "none",
+      "data_class": "public",
+      "kind": "container.docker",
+      "upstream": "http://spo2:8000"
+    },
+    {
+      "operation_id": "__qapsule_label",
+      "method": "GET",
+      "path": "/regulatory/label",
+      "path_regex": "^/regulatory/label$",
+      "auth": "none",
+      "data_class": "public",
+      "kind": "label",
+      "source": "/etc/qapsule/label.pdf",
+      "software_version": "1cb49de-dirty"
+    }
+  ]
+}

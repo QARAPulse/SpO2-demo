@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-05-15T07:13:38Z",
+  "software_version": "1cb49de-dirty",
+  "build_date": "2026-05-15T07:13:38Z",
+  "template_version": "qapsule-ivdr-label-template@1.0.0",
+  "artifacts": {
+    "label.pdf": {
+      "sha256": "2907ea39c6db2ca28eaca39643134e97ac634d75e4fbb824f4b66a786f77636d",
+      "bytes": 20741
+    }
+  }
+}

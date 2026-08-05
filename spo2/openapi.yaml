@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: Qapsule SpO2 Alert API
+  description: Clinical SpO2 evaluation and alerting service based on WHO/ESC 2022 thresholds.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+
+paths:
+  /api/v1/spo2/evaluate:
+    post:
+      summary: Evaluate SpO2 reading
+      description: >-
+        Classifies a patient's SpO2 value into an alert tier (0–3) with severity
+        and clinical recommendation based on WHO/ESC 2022 thresholds.
+      operationId: evaluateSpo2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - spo2
+              properties:
+                spo2:
+                  type: number
+                  format: float
+                  minimum: 0
+                  maximum: 100
+                  description: Blood oxygen saturation percentage (0–100).
+                  example: 93
+                patient_id:
+                  type: string
+                  description: Optional patient identifier.
+                  example: "P-1234"
+      responses:
+        "200":
+          description: Successful evaluation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvaluationResult"
+        "400":
+          description: Missing or invalid spo2 value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/spo2/thresholds:
+    get:
+      summary: Get SpO2 classification thresholds
+      description: Returns the threshold definitions used for SpO2 classification.
+      operationId: getThresholds
+      responses:
+        "200":
+          description: Threshold definitions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  thresholds:
+                    type: object
+                    properties:
+                      normal:
+                        $ref: "#/components/schemas/Threshold"
+                      borderline:
+                        $ref: "#/components/schemas/Threshold"
+                      hypoxemia:
+                        $ref: "#/components/schemas/Threshold"
+                      severe_hypoxemia:
+                        $ref: "#/components/schemas/Threshold"
+                  source:
+                    type: string
+                    example: "WHO/ESC 2022"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/health:
+    get:
+      summary: Health check
+      description: Returns service health status.
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: spo2-alert-demo
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  schemas:
+    EvaluationResult:
+      type: object
+      properties:
+        patient_id:
+          type: string
+          example: "P-1234"
+        spo2:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 100
+          example: 93
+        alert_tier:
+          type: integer
+          enum: [0, 1, 2, 3]
+          description: "0=normal, 1=borderline, 2=hypoxemia, 3=severe hypoxemia"
+          example: 1
+        alert_label:
+          type: string
+          enum: [NORMAL, BORDERLINE, HYPOXEMIA, SEVERE_HYPOXEMIA]
+          example: BORDERLINE
+        severity:
+          type: string
+          enum: [green, yellow, orange, red]
+          example: yellow
+        recommendation:
+          type: string
+          example: "Monitor patient. Reassess in 15 minutes."
+        thresholds_applied:
+          type: string
+          example: "WHO/ESC 2022"
+        evaluated_at:
+          type: string
+          format: date-time
+
+    Threshold:
+      type: object
+      properties:
+        min:
+          type: integer
+          description: Minimum SpO2 value (inclusive), if applicable.
+        max:
+          type: integer
+          description: Maximum SpO2 value (inclusive), if applicable.
+        label:
+          type: string
+        tier:
+          type: integer
+        severity:
+          type: string
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "spo2 value required"

@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# qapsule — thin wrapper that runs the qapsule CLI inside a Docker container.
+# The directory containing this script is mounted as /workspace inside the container
+# and set as the working directory, so the CLI sees the project root from the inside.
+
+set -euo pipefail
+
+# Resolve the absolute directory of this script, following symlinks (portable, no readlink -f).
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+    DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+    SOURCE="$(readlink "$SOURCE")"
+    [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+
+# Image can be overridden, e.g. `QAPSULE_IMAGE=qapsule/cli:dev ./qapsule ...`
+IMAGE="${QAPSULE_IMAGE:-qapsule/cli:latest}"
+
+# Allocate a TTY only if we actually have one (so piping and CI still work).
+TTY_FLAGS=(-i)
+if [ -t 0 ] && [ -t 1 ]; then
+    TTY_FLAGS+=(-t)
+fi
+
+run_cli() {
+    docker run \
+        --rm \
+        "${TTY_FLAGS[@]}" \
+        --user "$(id -u):$(id -g)" \
+        --volume "$SCRIPT_DIR:/workspace" \
+        --workdir /workspace \
+        --env HOME=/tmp \
+        "$IMAGE" \
+        "$@"
+}
+
+# --- Regular commands ------------------------------------------------------------
+
+# The `run` command needs docker compose on the host (the CLI container can't easily
+# access the Docker socket on macOS Docker Desktop). The CLI generates .qapsule/
+# artifacts, then this wrapper runs docker compose from the host.
+if [ "${1:-}" = "run" ]; then
+    OUTPUT=$(run_cli run 2>&1) || { echo "$OUTPUT" >&2; exit 1; }
+    if ! echo "$OUTPUT" | grep -q "__QAPSULE_GENERATED__"; then
+        echo "$OUTPUT" >&2
+        exit 1
+    fi
+    COMPOSE_FILE="$SCRIPT_DIR/.qapsule/docker-compose.yml"
+    trap 'echo "Shutting down…"; docker compose --project-directory "$SCRIPT_DIR" -f "$COMPOSE_FILE" down' INT TERM
+    docker compose --project-directory "$SCRIPT_DIR" -f "$COMPOSE_FILE" up --build
+else
+    run_cli "$@"
+fi

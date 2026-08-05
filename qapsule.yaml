@@ -1,0 +1,107 @@
+product:
+  name: spo2-demo
+  version: 0.1.0
+  qapsule_version: 0.1.0
+
+components:
+  - id: gateway
+    type: qapsule.gateway
+    listen: 80
+    routes:
+      - path: /api/v1/spo2/evaluate
+        method: POST
+        component: spo2
+        requirements: [SRS-001]
+        auth: required
+
+      - path: /api/v1/spo2/thresholds
+        method: GET
+        component: spo2
+        requirements: [SRS-002]
+        auth: required
+
+      - path: /api/v1/health
+        method: GET
+        component: spo2
+        requirements: [SRS-003]
+        auth: none
+
+      - path: /regulatory/label
+        method: GET
+        component: label
+        auth: none
+        requirements: [SRS-001]
+
+  - id: label
+    type: qapsule.label
+    spec: ./label.yaml
+
+  - id: audit_trail
+    type: qapsule.audit_trail
+    spec: ./audit_trail.yaml
+    requirements: [SRS-042]
+
+  - id: blob_storage
+    type: qapsule.blob_storage
+    spec: ./blob_storage.yaml
+    requirements: [SRS-043]
+
+  - id: spo2
+    type: container.docker
+    image: ./spo2
+    port: 8000
+    contract: ./spo2/openapi.yaml
+
+
+# user-needs:
+#   - id: UN-001
+#     title: Clinician receives alert when SpO2 is critical
+#   - id: UN-002
+#     title: Clinician can view current SpO2 thresholds
+
+# software-requirements:
+#   - id: SRS-001
+#     title: SpO2 clinical alert evaluation
+#     user-needs: [UN-001]
+#   - id: SRS-002
+#     title: SpO2 threshold retrieval
+#     user-needs: [UN-002]
+#   - id: SRS-003
+#     title: Health check endpoint
+#     user-needs: []
+
+# verification:
+#   - id: VER-001
+#     software-requirements: [SRS-001]
+#     test: "tests/test_spo2.py::test_evaluate_normal"
+#   - id: VER-002
+#     software-requirements: [SRS-001]
+#     test: "tests/test_spo2.py::test_evaluate_critical"
+#   - id: VER-003
+#     software-requirements: [SRS-002]
+#     test: "tests/test_spo2.py::test_get_thresholds"
+#   - id: VER-004
+#     software-requirements: [SRS-003]
+#     test: "tests/test_spo2.py::test_health_check"
+
+# validation:
+#   - id: VAL-001
+#     title: Clinician demo — alert triggered on critical SpO2
+#     validates: [UN-001]
+#     method: manual
+#     protocol: "tests/validation/val_001_alert.md"
+#   - id: VAL-002
+#     title: Clinician demo — thresholds displayed correctly
+#     validates: [UN-002]
+#     method: manual
+#     protocol: "tests/validation/val_002_thresholds.md"
+
+# soup:
+#   - name: Flask
+#     version: "3.0+"
+#     risk_class: low
+#     verification: Unit tests + integration tests
+#   - name: python-hl7
+#     version: "0.4+"
+#     risk_class: medium
+#     verification: Contract tests against sample messages

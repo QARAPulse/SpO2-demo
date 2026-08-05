@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-05-15T07:13:38Z",
+  "regulation": "ivdr",
+  "checks": [
+    {
+      "id": "C1",
+      "name": "intended_purpose_match",
+      "status": "skip",
+      "detail": "technical_file_index.yaml not present"
+    },
+    {
+      "id": "C2",
+      "name": "udi_di_format",
+      "status": "pass"
+    },
+    {
+      "id": "C3",
+      "name": "notified_body_class_rule",
+      "status": "pass",
+      "detail": "class C requires notified body; present"
+    },
+    {
+      "id": "C4",
+      "name": "no_injected_fields_in_source",
+      "status": "pass"
+    },
+    {
+      "id": "C5",
+      "name": "template_version_pinned",
+      "status": "pass",
+      "detail": "qapsule-ivdr-label-template@1.0.0"
+    }
+  ],
+  "label_pdf_sha256": "2907ea39c6db2ca28eaca39643134e97ac634d75e4fbb824f4b66a786f77636d",
+  "software_version": "1cb49de-dirty",
+  "signature": null
+}

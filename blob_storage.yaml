@@ -1,0 +1,5 @@
+retention_days: 90
+storage_backend: platform_managed
+allowed_content_types:
+  - application/pdf
+  - application/json

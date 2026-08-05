@@ -1,0 +1,45 @@
+regulation: ivdr
+
+device:
+  name: "SpO2 Clinical Alert"
+  intended_purpose: |
+    Multi-parameter SpO2 monitoring software for clinical settings. Classifies
+    blood oxygen saturation (SpO2) readings into alert tiers (0-3) based on
+    WHO/ESC 2022 thresholds and issues severity-graded clinical recommendations.
+    Intended for use by trained healthcare professionals in hospital environments.
+    Not intended for patient self-testing or home use.
+  udi_di: "0123456789012"
+  class: C
+  sterile: false
+
+manufacturer:
+  name: "Acme Medical SAS"
+  address: |
+    12 rue de la Santé
+    75013 Paris
+    France
+  single_registration_number: "FR-MF-000012345"
+
+eu_authorized_rep:
+  name: null
+  address: null
+
+notified_body:
+  number: "0123"
+
+symbols:
+  - IVD
+  - caution
+  - consult_ifu
+  - manufacturer
+  - ce_mark
+  - udi
+
+warnings:
+  - "For professional use only."
+  - "Not for patient self-testing."
+  - "Verify SpO2 readings with a calibrated pulse oximeter before clinical action."
+
+ifu_reference:
+  document_id: "IFU-SPO2-001"
+  version: "2.1"

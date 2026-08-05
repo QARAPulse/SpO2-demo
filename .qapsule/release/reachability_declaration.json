@@ -1,0 +1,57 @@
+{
+  "containers": [
+    {
+      "env_managed": [
+        "SPO2_BLOB_BACKEND",
+        "SPO2_S3_ACCESS_KEY_ID",
+        "SPO2_S3_BUCKET",
+        "SPO2_S3_ENDPOINT_URL",
+        "SPO2_S3_REGION",
+        "SPO2_S3_SECRET_ACCESS_KEY"
+      ],
+      "env_passthrough": [],
+      "id": "spo2"
+    }
+  ],
+  "generated_at": "2026-05-15T07:01:28Z",
+  "product": "spo2-demo",
+  "product_version": "0.1.0",
+  "qapsule_version": "0.1.0",
+  "qapsule_yaml_digest": "sha256:9eb75be7a480f4a1e191fdfea380eb983a368bdcd6ea8412be909197876c840f",
+  "self_sha256": "74266e360d58ca586d74bf1c8e713f1f3f4181a4f484dc92be8208e75dd3eed6",
+  "signature": null,
+  "surface": [
+    {
+      "auth": "none",
+      "data_class": "public",
+      "method": "GET",
+      "operation_id": "route_2",
+      "path": "/api/v1/health",
+      "source": "container.docker"
+    },
+    {
+      "auth": "required",
+      "data_class": "phi",
+      "method": "GET",
+      "operation_id": "route_1",
+      "path": "/api/v1/spo2/thresholds",
+      "source": "container.docker"
+    },
+    {
+      "auth": "none",
+      "data_class": "public",
+      "method": "GET",
+      "operation_id": "__qapsule_label",
+      "path": "/regulatory/label",
+      "source": "qapsule"
+    },
+    {
+      "auth": "required",
+      "data_class": "phi",
+      "method": "POST",
+      "operation_id": "route_0",
+      "path": "/api/v1/spo2/evaluate",
+      "source": "container.docker"
+    }
+  ]
+}

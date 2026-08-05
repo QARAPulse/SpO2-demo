@@ -1,0 +1,83 @@
+services:
+  spo2:
+    build:
+      context: ./spo2
+    environment:
+      - SPO2_BLOB_BACKEND=s3
+      - SPO2_S3_ENDPOINT_URL=http://qapsule-blob-storage:9000
+      - SPO2_S3_BUCKET=spo2
+      - SPO2_S3_ACCESS_KEY_ID=minioadmin
+      - SPO2_S3_SECRET_ACCESS_KEY=minioadmin
+      - SPO2_S3_REGION=us-east-1
+    expose:
+      - "8000"
+    depends_on:
+      qapsule-blob-storage_init:
+        condition: service_completed_successfully
+    networks:
+      - qapsule-internal
+
+  qapsule-blob-storage:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    expose:
+      - "9000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - qapsule-blob-storage:/data
+    networks:
+      - qapsule-internal
+
+  qapsule-blob-storage_init:
+    image: minio/mc:latest
+    depends_on:
+      qapsule-blob-storage:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://qapsule-blob-storage:9000 minioadmin minioadmin &&
+      mc mb --ignore-existing local/spo2 &&
+      echo 'qapsule blob storage ready'
+      "
+    restart: "no"
+    networks:
+      - qapsule-internal
+
+  api_gateway:
+    build:
+      context: .qapsule/api_gateway
+    volumes:
+      - ./.qapsule/api_gateway/route_table.json:/etc/qapsule/route_table.json:ro
+      - ./.qapsule/api_gateway/label.pdf:/etc/qapsule/label.pdf:ro
+    expose:
+      - "8080"
+    depends_on:
+      - spo2
+    networks:
+      - qapsule-internal
+
+  nginx:
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    volumes:
+      - ./.qapsule/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - api_gateway
+    networks:
+      - qapsule-internal
+
+networks:
+  qapsule-internal:
+    driver: bridge
+
+volumes:
+  qapsule-blob-storage:
+
